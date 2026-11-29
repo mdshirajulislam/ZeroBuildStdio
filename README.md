@@ -164,7 +164,8 @@ python -m unittest discover -s tests -v
 - `tests/test_shop_controller.py` — Multi-Tenant Shop Management (12 tests)
 - `tests/test_product_controller.py` — Product Catalog & Dual Pricing CRUD (14 tests)
 - `tests/test_storefront_and_routing.py` — Dynamic SSR Storefront Renderer, Response Utils & REST Router (15 tests)
-- Full test report: [`docs/Unit_Testing_Report.md`](docs/Unit_Testing_Report.md)
+- `tests/test_cfg_cyclomatic_paths.py` — Lab 08 CFG Basis Path Testing with Random Values (13 tests)
+- Full test reports: [`docs/Unit_Testing_Report.md`](docs/Unit_Testing_Report.md) • [`docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.md`](docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.md) • [`docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.pdf`](docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.pdf)
 
 ---
 
@@ -200,6 +201,7 @@ Development follows an **Agile - Incremental Development Model** managed activel
   - `Lab_02`: Software Development Approach Selection Report
   - `Lab_03`: Formal Software Requirements Specification (SRS Document with 33 FRs & 14 NFRs)
   - `Lab_07`: [Agile Project Management Using JIRA (Lab 07 Report)](docs/Lab_07_Jira_Agile_Project_Management.md) • [PDF Download](docs/Lab_07_Software_Engineering_Lab_JIRA_Project_Management.pdf) • [1-Click JIRA Import CSV](docs/jira_import_lab07.csv)
+  - `Lab_08`: [Control Flow Graph (CFG), Cyclomatic Complexity & Basis Path Testing (Lab 08 Report)](docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.md) • [PDF Download](docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.pdf)
   - `Proposal`: Complete ZeroBuild Studio SaaS E-Commerce Project Proposal
 
 ---
