@@ -14,7 +14,9 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import routes
-from controllers import product_controller
+from controllers import product_controller, shop_controller
+from controllers.product_controller import ProductController
+from controllers.shop_controller import ShopController
 from storefront_renderer import render_storefront
 from tests.test_helpers import make_mock_handler, get_json_response
 
@@ -155,7 +157,7 @@ class TestCFGUpdateProductIfElseLoopPaths(unittest.TestCase):
 
         handler = make_mock_handler(body={"price": rand_price})
         with patch.object(product_controller, "db", fake_db):
-            product_controller.update_product(handler, rand_id)
+            ProductController.update_product(handler, rand_id)
 
         status, data = get_json_response(handler)
         self.assertEqual(status, 404)
@@ -172,7 +174,7 @@ class TestCFGUpdateProductIfElseLoopPaths(unittest.TestCase):
 
         handler = make_mock_handler(body={"price": rand_price})
         with patch.object(product_controller, "db", fake_db):
-            product_controller.update_product(handler, rand_id)
+            ProductController.update_product(handler, rand_id)
 
         status, data = get_json_response(handler)
         self.assertEqual(status, 200)
@@ -188,7 +190,7 @@ class TestCFGUpdateProductIfElseLoopPaths(unittest.TestCase):
 
         handler = make_mock_handler(body={"price": random_price()})
         with patch.object(product_controller, "db", fake_db):
-            product_controller.update_product(handler, rand_id)
+            ProductController.update_product(handler, rand_id)
 
         status, data = get_json_response(handler)
         self.assertEqual(status, 500)
@@ -199,7 +201,7 @@ class TestCFGUpdateProductIfElseLoopPaths(unittest.TestCase):
         target_id = random_slug("prod")
         handler = make_mock_handler(body={"price": random_price()})
 
-        product_controller.update_product(handler, target_id)
+        ProductController.update_product(handler, target_id)
         status, data = get_json_response(handler)
 
         self.assertEqual(status, 404)
@@ -213,7 +215,7 @@ class TestCFGUpdateProductIfElseLoopPaths(unittest.TestCase):
         self.fresh_mock_db["products"].append({"id": target_id, "name": "Item", "price": old_p})
 
         handler = make_mock_handler(body={"price": new_p})
-        product_controller.update_product(handler, target_id)
+        ProductController.update_product(handler, target_id)
         status, data = get_json_response(handler)
 
         self.assertEqual(status, 200)
@@ -234,11 +236,85 @@ class TestCFGUpdateProductIfElseLoopPaths(unittest.TestCase):
         ])
 
         handler = make_mock_handler(body={"price": updated_price})
-        product_controller.update_product(handler, target_id)
+        ProductController.update_product(handler, target_id)
         status, _ = get_json_response(handler)
 
         self.assertEqual(status, 200)
         self.assertEqual(self.fresh_mock_db["products"][2]["price"], updated_price)
+
+
+class TestCFGShopControllerSubdomainPaths(unittest.TestCase):
+    """Basis Path Testing for Class 3: ShopController.get_shop_by_subdomain (controllers/shop_controller.py).
+
+    CFG Summary:
+      Nodes (N) = 11, Edges (E) = 14, Predicate Nodes (P) = 4
+      Cyclomatic Complexity V(G) = E - N + 2 = 14 - 11 + 2 = 5
+      V(G) = P + 1 = 4 + 1 = 5
+    """
+
+    def setUp(self):
+        self.fresh_mock_db = {"shops": [], "products": []}
+        self.db_patch = patch.object(shop_controller, "db", None)
+        self.mock_db_patch = patch.object(shop_controller, "mock_db", self.fresh_mock_db)
+        self.db_patch.start()
+        self.mock_db_patch.start()
+
+    def tearDown(self):
+        self.db_patch.stop()
+        self.mock_db_patch.stop()
+
+    def test_path_1_firestore_subdomain_found(self):
+        """Path 1: 1 -> 2(T) -> 3 -> 4(T) -> 5 -> 11 (Firestore returns matching shop)."""
+        sub = random_slug("cloud")
+        doc = MagicMock()
+        doc.to_dict.return_value = {"id": random_slug("s"), "subdomain": sub}
+        fake_db = MagicMock()
+        fake_db.collection().where().limit().stream.return_value = [doc]
+
+        with patch.object(shop_controller, "db", fake_db):
+            result = ShopController.get_shop_by_subdomain(sub)
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["subdomain"], sub)
+
+    def test_path_2_firestore_subdomain_not_found(self):
+        """Path 2: 1 -> 2(T) -> 3 -> 4(F) -> 6 -> 11 (Firestore empty stream -> None)."""
+        sub = random_slug("missing")
+        fake_db = MagicMock()
+        fake_db.collection().where().limit().stream.return_value = []
+
+        with patch.object(shop_controller, "db", fake_db):
+            result = ShopController.get_shop_by_subdomain(sub)
+
+        self.assertIsNone(result)
+
+    def test_path_3_mock_db_empty_shops_0_iterations(self):
+        """Path 3: 1 -> 2(F) -> 7(F) -> 10 -> 11 (Mock DB empty list -> None)."""
+        sub = random_slug("empty")
+        result = ShopController.get_shop_by_subdomain(sub)
+        self.assertIsNone(result)
+
+    def test_path_4_mock_db_first_shop_match(self):
+        """Path 4: 1 -> 2(F) -> 7(T) -> 8(T) -> 9 -> 11 (Match on 1st loop iteration)."""
+        sub = random_slug("first")
+        self.fresh_mock_db["shops"].append({"id": "s1", "subdomain": sub})
+
+        result = ShopController.get_shop_by_subdomain(sub)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["subdomain"], sub)
+
+    def test_path_5_mock_db_loop_back_edge_then_match(self):
+        """Path 5: 1 -> 2(F) -> 7(T) -> 8(F) -> 7(T) -> 8(T) -> 9 -> 11 (Back-edge 8 -> 7 traversed)."""
+        other_sub = random_slug("other")
+        target_sub = random_slug("target")
+        self.fresh_mock_db["shops"].extend([
+            {"id": "s1", "subdomain": other_sub},
+            {"id": "s2", "subdomain": target_sub},
+        ])
+
+        result = ShopController.get_shop_by_subdomain(target_sub)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["id"], "s2")
 
 
 class TestCFGStorefrontRendererLoopPaths(unittest.TestCase):

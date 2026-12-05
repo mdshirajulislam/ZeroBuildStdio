@@ -128,6 +128,36 @@ def build_cfg_diagram_update_product():
     return d
 
 
+def build_cfg_diagram_shop_controller():
+    """Vector CFG diagram for Class ShopController.get_shop_by_subdomain (N=11, E=14, V(G)=5)."""
+    d = Drawing(500, 210)
+    d.add(Rect(0, 0, 500, 210, fillColor=colors.HexColor("#FAFBFD"), strokeColor=colors.HexColor("#CBD5E1"), strokeWidth=0.8, rx=6, ry=6))
+    d.add(String(12, 194, "CFG 3: Class ShopController.get_shop_by_subdomain [If-Else + Two For Loops] — N = 11, E = 14, P = 4, V(G) = 5", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#003366")))
+
+    coords = {
+        "1": (45, 105), "2": (115, 105),
+        "3": (195, 150), "4": (275, 150), "5": (365, 168), "6": (365, 130),
+        "7": (195, 60), "8": (285, 78), "9": (375, 78), "10": (285, 28),
+        "11": (455, 105),
+    }
+    edges = [
+        ("1", "2", ""), ("2", "3", "T(db)"), ("2", "7", "F(else)"),
+        ("3", "4", ""), ("4", "5", "T(doc)"), ("4", "6", "F(empty)"),
+        ("5", "11", ""), ("6", "11", ""),
+        ("7", "8", "T(shop)"), ("7", "10", "F(done)"),
+        ("8", "9", "T(==)"), ("8", "7", "F(Back)"),
+        ("9", "11", ""), ("10", "11", ""),
+    ]
+    for u, v, lbl in edges:
+        draw_edge(d, coords[u][0], coords[u][1], coords[v][0], coords[v][1], lbl)
+
+    preds = {"2", "4", "7", "8"}
+    terms = {"1", "11"}
+    for k, (x, y) in coords.items():
+        draw_node(d, x, y, k, "", is_predicate=(k in preds), is_terminal=(k in terms))
+    return d
+
+
 def create_lab08_pdf(output_path):
     doc = SimpleDocTemplate(output_path, pagesize=letter, leftMargin=54, rightMargin=54, topMargin=54, bottomMargin=54)
     styles = getSampleStyleSheet()
@@ -147,19 +177,22 @@ def create_lab08_pdf(output_path):
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"), spaceAfter=8))
 
     # Section 1: CFG Diagrams
-    story.append(Paragraph("1. Control Flow Graphs (CFG) from Project Class & If-Else Loop", h1_style))
-    story.append(Paragraph("We analyze (A) Class <b>AppRouter.do_GET(self)</b> in <i>routes.py</i> (multi-branch if/elif/else router) and (B) <b>update_product(handler, product_id)</b> in <i>controllers/product_controller.py</i> (if/else combined with a for-loop and back-edge).", body_style))
+    story.append(Paragraph("1. Control Flow Graphs (CFG) for Three Important Project Classes", h1_style))
+    story.append(Paragraph("We perform White Box Testing (CFG & Cyclomatic Complexity) on three core classes: (1) <b>AppRouter.do_GET</b> (<i>routes.py</i>), (2) <b>ProductController.update_product</b> (<i>controllers/product_controller.py</i>), and (3) <b>ShopController.get_shop_by_subdomain</b> (<i>controllers/shop_controller.py</i>).", body_style))
     story.append(build_cfg_diagram_approuter())
-    story.append(Spacer(1, 8))
+    story.append(Spacer(1, 6))
     story.append(build_cfg_diagram_update_product())
-    story.append(Spacer(1, 8))
+    story.append(Spacer(1, 6))
+    story.append(build_cfg_diagram_shop_controller())
+    story.append(PageBreak())
 
     # Section 2: Cyclomatic Complexity Table
     story.append(Paragraph("2. Cyclomatic Complexity V(G) Calculation (All 3 McCabe Formulas)", h1_style))
     cc_data = [
-        [Paragraph("Target Unit", th_style), Paragraph("Nodes (N)", th_style), Paragraph("Edges (E)", th_style), Paragraph("Predicates (P)", th_style), Paragraph("Method 1: E - N + 2", th_style), Paragraph("Method 2: P + 1", th_style), Paragraph("Method 3: Regions", th_style)],
-        [Paragraph("<b>AppRouter.do_GET</b> (routes.py)", td_style), Paragraph("13", td_style), Paragraph("17", td_style), Paragraph("5 (N2,N4,N5,N8,N10)", td_style), Paragraph("17 - 13 + 2 = <b>6</b>", td_style), Paragraph("5 + 1 = <b>6</b>", td_style), Paragraph("5 enclosed + 1 outer = <b>6</b>", td_style)],
-        [Paragraph("<b>update_product</b> (If-Else + For Loop)", td_style), Paragraph("12", td_style), Paragraph("16", td_style), Paragraph("5 (N2,N3,N4,N8,N9)", td_style), Paragraph("16 - 12 + 2 = <b>6</b>", td_style), Paragraph("5 + 1 = <b>6</b>", td_style), Paragraph("5 enclosed + 1 outer = <b>6</b>", td_style)],
+        [Paragraph("Target Class & Method", th_style), Paragraph("Nodes (N)", th_style), Paragraph("Edges (E)", th_style), Paragraph("Predicates (P)", th_style), Paragraph("Method 1: E - N + 2", th_style), Paragraph("Method 2: P + 1", th_style), Paragraph("Method 3: Regions", th_style)],
+        [Paragraph("<b>1. AppRouter.do_GET</b> (routes.py)", td_style), Paragraph("13", td_style), Paragraph("17", td_style), Paragraph("5 (N2,N4,N5,N8,N10)", td_style), Paragraph("17 - 13 + 2 = <b>6</b>", td_style), Paragraph("5 + 1 = <b>6</b>", td_style), Paragraph("5 enclosed + 1 outer = <b>6</b>", td_style)],
+        [Paragraph("<b>2. ProductController.update_product</b>", td_style), Paragraph("12", td_style), Paragraph("16", td_style), Paragraph("5 (N2,N3,N4,N8,N9)", td_style), Paragraph("16 - 12 + 2 = <b>6</b>", td_style), Paragraph("5 + 1 = <b>6</b>", td_style), Paragraph("5 enclosed + 1 outer = <b>6</b>", td_style)],
+        [Paragraph("<b>3. ShopController.get_shop_by_subdomain</b>", td_style), Paragraph("11", td_style), Paragraph("14", td_style), Paragraph("4 (2, 4, 7, 8)", td_style), Paragraph("14 - 11 + 2 = <b>5</b>", td_style), Paragraph("4 + 1 = <b>5</b>", td_style), Paragraph("4 enclosed + 1 outer = <b>5</b>", td_style)],
     ]
     t_cc = Table(cc_data, colWidths=[115, 45, 45, 85, 75, 65, 74])
     t_cc.setStyle(TableStyle([
@@ -214,7 +247,26 @@ def create_lab08_pdf(output_path):
     ]))
     story.append(t_b)
     story.append(Spacer(1, 10))
-    story.append(Paragraph("<b>Verification:</b> Automated suite <i>tests/test_cfg_cyclomatic_paths.py</i> executed via <i>python -m unittest discover -s tests -v</i> — All <b>54/54 tests passed (100% OK)</b>.", body_style))
+
+    story.append(Paragraph("<b>Part C: Class ShopController.get_shop_by_subdomain(subdomain) — 5 Independent Paths (V(G) = 5)</b>", body_style))
+    tc_c = [
+        [Paragraph("TC / Path", th_style), Paragraph("Independent Node Sequence", th_style), Paragraph("Random Value Input", th_style), Paragraph("Expected & Actual Result", th_style), Paragraph("Status", th_style)],
+        [Paragraph("<b>TC-C1 (Path 1)</b>", td_style), Paragraph("1 -> 2(T) -> 3 -> 4(T) -> 5 -> 11", td_style), Paragraph("subdomain='cloud-a9f2k1' (Firestore match)", td_style), Paragraph("Returns shop dict", td_style), Paragraph("<b>PASS</b>", td_style)],
+        [Paragraph("<b>TC-C2 (Path 2)</b>", td_style), Paragraph("1 -> 2(T) -> 3 -> 4(F) -> 6 -> 11", td_style), Paragraph("subdomain='missing-x3q8z2' (Firestore empty)", td_style), Paragraph("Returns None", td_style), Paragraph("<b>PASS</b>", td_style)],
+        [Paragraph("<b>TC-C3 (Path 3)</b>", td_style), Paragraph("1 -> 2(F) -> 7(F) -> 10 -> 11", td_style), Paragraph("subdomain='empty-m5w1n7', shops=[]", td_style), Paragraph("Returns None (0 loop iterations)", td_style), Paragraph("<b>PASS</b>", td_style)],
+        [Paragraph("<b>TC-C4 (Path 4)</b>", td_style), Paragraph("1 -> 2(F) -> 7(T) -> 8(T) -> 9 -> 11", td_style), Paragraph("subdomain='first-b7t4p9' (1st shop match)", td_style), Paragraph("Returns matched shop dict", td_style), Paragraph("<b>PASS</b>", td_style)],
+        [Paragraph("<b>TC-C5 (Path 5)</b>", td_style), Paragraph("1 -> 2(F) -> 7(T) -> 8(F) -> 7 -> 8(T) -> 9 -> 11", td_style), Paragraph("2 shops, target='target-v8y2c4'", td_style), Paragraph("Back-edge 8->7 traversed, returns shop", td_style), Paragraph("<b>PASS</b>", td_style)],
+    ]
+    t_c = Table(tc_c, colWidths=[65, 145, 130, 124, 40])
+    t_c.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0052CC")),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+    ]))
+    story.append(t_c)
+    story.append(Spacer(1, 8))
+    story.append(Paragraph("<b>Verification:</b> Automated suite <i>tests/test_cfg_cyclomatic_paths.py</i> executed via <i>python -m unittest discover -s tests -v</i> — All <b>59/59 tests passed (100% OK)</b>.", body_style))
 
     doc.build(story, canvasmaker=NumberedCanvas)
 

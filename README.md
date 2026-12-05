@@ -157,14 +157,14 @@ python server.py
   - Shops API: `http://localhost:8000/api/shops`
 
 ### 4. Run Automated Unit Tests
-Run the complete unit test suite (41 tests across the 3 core features — zero external dependencies required):
+Run the complete unit & white-box test suite (59 tests across all 3 core classes — zero external dependencies required):
 ```bash
 python -m unittest discover -s tests -v
 ```
-- `tests/test_shop_controller.py` — Multi-Tenant Shop Management (12 tests)
-- `tests/test_product_controller.py` — Product Catalog & Dual Pricing CRUD (14 tests)
-- `tests/test_storefront_and_routing.py` — Dynamic SSR Storefront Renderer, Response Utils & REST Router (15 tests)
-- `tests/test_cfg_cyclomatic_paths.py` — Lab 08 CFG Basis Path Testing with Random Values (13 tests)
+- `tests/test_shop_controller.py` — Multi-Tenant Shop Management (`ShopController`, 12 tests)
+- `tests/test_product_controller.py` — Product Catalog & Dual Pricing CRUD (`ProductController`, 14 tests)
+- `tests/test_storefront_and_routing.py` — Dynamic SSR Storefront Renderer, Response Utils & REST Router (`AppRouter`, 15 tests)
+- `tests/test_cfg_cyclomatic_paths.py` — Lab 08 White Box Testing (CFG/CC Basis Paths with Random Values for 3 Classes, 18 tests)
 - Full test reports: [`docs/Unit_Testing_Report.md`](docs/Unit_Testing_Report.md) • [`docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.md`](docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.md) • [`docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.pdf`](docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.pdf)
 
 ---

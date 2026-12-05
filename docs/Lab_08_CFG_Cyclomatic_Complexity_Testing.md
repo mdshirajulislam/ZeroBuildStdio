@@ -23,10 +23,18 @@
 ---
 
 ## 🎯 Lab Objectives
-1. **Draw the Control Flow Graph (CFG)** from the `if / elif / else` and `for` loop constructs of the project's classes and controllers (`AppRouter` in `routes.py` and `update_product` in `controllers/product_controller.py`).
-2. **Calculate Cyclomatic Complexity $V(G)$** using all three standard McCabe formulas (Edge-Node formula, Predicate Node formula, and Region counting).
-3. **Derive the Linearly Independent Basis Paths** from the Cyclomatic Complexity.
-4. **Design and execute Automated Test Cases with Random Values** for every independent path (`tests/test_cfg_cyclomatic_paths.py`).
+1. **Select Three Important Classes** from ZeroBuildStdio (`AppRouter`, `ProductController`, `ShopController`) and **draw their Control Flow Graphs (CFG)** using standard flow-graph notation (`if-then-else`, `case`/`elif`, `for` loop).
+2. **Calculate Cyclomatic Complexity $V(G)$** using all three standard McCabe formulas (Edge–Node formula, Predicate Node formula, and Region counting).
+3. **Derive all Linearly Independent Basis Paths** from the Cyclomatic Complexity for each class.
+4. **Perform Class Testing with Different / Random Input Values** for every independent path (`tests/test_cfg_cyclomatic_paths.py`).
+
+### Summary of the 3 Selected Important Classes
+
+| # | Class Name | File Path | Method Tested | Control Structures | $N$ | $E$ | $P$ | $V(G)$ | Basis Paths |
+|:-:|:---|:---|:---|:---|---:|---:|---:|---:|---:|
+| **1** | `AppRouter` | `routes.py` | `do_GET(self)` | `if / elif / else` (`case` style) | 13 | 17 | 5 | **6** | 6 |
+| **2** | `ProductController` | `controllers/product_controller.py` | `update_product(handler, product_id)` | `if-else`, `try-except`, `for` loop | 12 | 16 | 5 | **6** | 6 |
+| **3** | `ShopController` | `controllers/shop_controller.py` | `get_shop_by_subdomain(subdomain)` | `if-else`, two `for` loops (with back-edge) | 11 | 14 | 4 | **5** | 5 |
 
 ---
 
@@ -170,7 +178,7 @@ flowchart TD
 
 ---
 
-## Part B: Control Flow Analysis of `If-Else` + `For` Loop (`update_product` in `controllers/product_controller.py`)
+## Part B: Control Flow Analysis of `class ProductController` (`update_product` in `controllers/product_controller.py`)
 
 To demonstrate a CFG containing **both `if / else` branching AND a `for` loop with a back-edge**, we analyze `update_product(handler, product_id)` (`controllers/product_controller.py`, lines 89–107).
 
@@ -284,6 +292,72 @@ flowchart TD
 
 ---
 
+## Part C: Control Flow Analysis of `class ShopController` (`get_shop_by_subdomain` in `controllers/shop_controller.py`)
+
+### C.1 Source Code Under Test (`controllers/shop_controller.py`)
+
+```python
+class ShopController:
+    @staticmethod
+    def get_shop_by_subdomain(subdomain):                  # [Node 1] Entry
+        if db:                                             # [Node 2] Predicate 1 (if-else)
+            shops_ref = db.collection("shops")             # [Node 3] Build Firestore query
+            query = shops_ref.where("subdomain", "==", subdomain).limit(1)
+            docs = query.stream()
+            for doc in docs:                               # [Node 4] Predicate 2 (for loop)
+                return doc.to_dict()                       # [Node 5] Return Firestore shop dict
+            return None                                    # [Node 6] Return None (not found)
+        else:
+            for shop in mock_db["shops"]:                  # [Node 7] Predicate 3 (for loop)
+                if shop["subdomain"] == subdomain:         # [Node 8] Predicate 4 (if match)
+                    return shop                            # [Node 9] Return matched shop
+            return None                                    # [Node 10] Return None (not found)
+                                                           # [Node 11] Exit
+```
+
+### C.2 Control Flow Graph (CFG) for `ShopController.get_shop_by_subdomain`
+
+```mermaid
+flowchart TD
+    1(["1: Entry get_shop_by_subdomain"]) --> 2{"2: if db"}
+    2 -- "True (Firestore)" --> 3["3: Build Firestore query & stream()"]
+    2 -- "False (Mock DB Else)" --> 7{"7: for shop in mock_db['shops']"}
+
+    3 --> 4{"4: for doc in docs"}
+    4 -- "True (Has doc)" --> 5["5: return doc.to_dict()"]
+    4 -- "False (Empty)" --> 6["6: return None"]
+    5 --> 11(["11: Exit"])
+    6 --> 11
+
+    7 -- "True (Has shop)" --> 8{"8: if shop['subdomain'] == subdomain"}
+    7 -- "False (Loop Exhausted)" --> 10["10: return None"]
+    8 -- "True (Match)" --> 9["9: return shop"]
+    8 -- "False (Loop Back-Edge)" --> 7
+    9 --> 11
+    10 --> 11
+```
+
+### C.3 Cyclomatic Complexity $V(G)$ for `ShopController.get_shop_by_subdomain`
+
+- **Nodes ($N$):** $11$ (`1` through `11`)
+- **Edges ($E$):** $14$ (`1->2, 2->3, 2->7, 3->4, 4->5, 4->6, 5->11, 6->11, 7->8, 7->10, 8->9, 8->7, 9->11, 10->11`)
+- **Predicate Nodes ($P$):** $4$ (`2`, `4`, `7`, `8`)
+- **Method 1:** $V(G) = E - N + 2 = 14 - 11 + 2 = \mathbf{5}$
+- **Method 2:** $V(G) = P + 1 = 4 + 1 = \mathbf{5}$
+- **Method 3:** $V(G) = 4 \text{ enclosed regions} + 1 \text{ outer region} = \mathbf{5}$
+
+### C.4 Independent Basis Paths & Class Test Cases with Random Values (`ShopController`)
+
+| Test Case | Independent Basis Path | Random Input Value(s) | Expected & Actual Output | Status |
+|:---------:|------------------------|-----------------------|--------------------------|:------:|
+| **TC-C1** | **Path 1:** `1 -> 2(T) -> 3 -> 4(T) -> 5 -> 11` | `subdomain = "cloud-a9f2k1"` (Firestore returns 1 doc) | Returns shop dict with `subdomain == "cloud-a9f2k1"` | **PASS** |
+| **TC-C2** | **Path 2:** `1 -> 2(T) -> 3 -> 4(F) -> 6 -> 11` | `subdomain = "missing-x3q8z2"` (Firestore returns `[]`) | Returns `None` | **PASS** |
+| **TC-C3** | **Path 3:** `1 -> 2(F) -> 7(F) -> 10 -> 11` | `subdomain = "empty-m5w1n7"`, `mock_db["shops"] = []` | Returns `None` (0 loop iterations) | **PASS** |
+| **TC-C4** | **Path 4:** `1 -> 2(F) -> 7(T) -> 8(T) -> 9 -> 11` | `subdomain = "first-b7t4p9"` (1st shop matches) | Returns matched shop dict | **PASS** |
+| **TC-C5** | **Path 5:** `1 -> 2(F) -> 7(T) -> 8(F) -> 7(T) -> 8(T) -> 9 -> 11` | 2 shops `["other-k1r6d3", "target-v8y2c4"]`, target `"target-v8y2c4"` | Traverses loop back-edge `8 -> 7`, returns 2nd shop | **PASS** |
+
+---
+
 ## 🧪 Automated Test Execution Summary
 
 All basis-path random-value test cases are automated in [`tests/test_cfg_cyclomatic_paths.py`](../tests/test_cfg_cyclomatic_paths.py) and run alongside the main test suite:
@@ -292,5 +366,5 @@ All basis-path random-value test cases are automated in [`tests/test_cfg_cycloma
 python -m unittest discover -s tests -v
 ```
 
-- **Total Unit & Basis-Path Tests Executed:** `54` (`41` core feature unit tests + `13` CFG basis-path random-value tests)
-- **Pass Rate:** `54 / 54 (100% OK)`
+- **Total Unit & Basis-Path Tests Executed:** `59` (`41` core feature unit tests + `18` CFG basis-path random-value tests across all 3 classes)
+- **Pass Rate:** `59 / 59 (100% OK)`
