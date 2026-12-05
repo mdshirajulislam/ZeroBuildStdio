@@ -165,6 +165,7 @@ python -m unittest discover -s tests -v
 - `tests/test_product_controller.py` — Product Catalog & Dual Pricing CRUD (`ProductController`, 14 tests)
 - `tests/test_storefront_and_routing.py` — Dynamic SSR Storefront Renderer, Response Utils & REST Router (`AppRouter`, 15 tests)
 - `tests/test_cfg_cyclomatic_paths.py` — Lab 08 White Box Testing (CFG/CC Basis Paths with Random Values for 3 Classes, 18 tests)
+- `tests/test_white_box_paths.py` — One test per independent path for 6 methods of 3 classes (29 tests) — report: [`docs/White_Box_Testing_CFG_Report.pdf`](docs/White_Box_Testing_CFG_Report.pdf)
 - Full test reports: [`docs/Unit_Testing_Report.md`](docs/Unit_Testing_Report.md) • [`docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.md`](docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.md) • [`docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.pdf`](docs/Lab_08_CFG_Cyclomatic_Complexity_Testing.pdf)
 
 ---
