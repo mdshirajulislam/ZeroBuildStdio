@@ -1,11 +1,11 @@
-from http.server import HTTPServer
+from http.server import ThreadingHTTPServer
 from routes import AppRouter
 
 PORT = 8000
 
 def run_server():
     server_address = ('', PORT)
-    httpd = HTTPServer(server_address, AppRouter)
+    httpd = ThreadingHTTPServer(server_address, AppRouter)
     print(f"Starting SaaS Server on http://localhost:{PORT}")
     try:
         httpd.serve_forever()

@@ -25,5 +25,11 @@ db = initialize_firebase()
 # In-memory storage for mock mode so UI actually works
 mock_db = {
     "shops": [],
-    "products": []
+    "products": [],
+    "orders": [],
+    "coupons": [],
+    "reviews": [],
+    "subscribers": [],
+    "users": [],
+    "saas_purchases": []
 }
