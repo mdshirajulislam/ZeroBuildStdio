@@ -12,3 +12,9 @@ serviceAccountKey.json
 .venv/
 env/
 venv/
+
+# Android build artifacts & private signing keys
+android_app/build/
+*.jks
+*.keystore
+*.idsig

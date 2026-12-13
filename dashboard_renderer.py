@@ -100,11 +100,11 @@ def get_dashboard_html():
 
     .btn-primary { background: var(--brand); color: #fff; padding: 9px 18px; border: none; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; box-shadow: 0 2px 6px rgba(124,58,237,0.22); }
     .btn-primary:hover { filter: brightness(0.92); transform: translateY(-1px); }
-    .btn-dark { background: #0f172a; color: #fff; padding: 7px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s; }
+    .btn-dark { background: #0f172a; color: #fff; padding: 7px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 5px; transition: all 0.15s; }
     .btn-dark:hover { background: #1e293b; }
-    .btn-outline { background: #fff; color: #334155; padding: 7px 13px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s; }
+    .btn-outline { background: #fff; color: #334155; padding: 7px 13px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 5px; transition: all 0.15s; }
     .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; color: #0f172a; }
-    .btn-danger { background: #fef2f2; color: #dc2626; padding: 7px 13px; border: 1px solid #fecaca; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.15s; }
+    .btn-danger { background: #fef2f2; color: #dc2626; padding: 7px 13px; border: 1px solid #fecaca; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-align: center; transition: all 0.15s; }
     .btn-danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
 
     .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
@@ -136,7 +136,7 @@ def get_dashboard_html():
     tbody tr { transition: background 0.12s; }
     tbody tr:hover { background: #f8fafc; }
 
-    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .pill-green { background: #dcfce7; color: #166534; }
     .pill-amber { background: #fef3c7; color: #92400e; }
     .pill-red { background: #fee2e2; color: #991b1b; }
@@ -196,6 +196,137 @@ def get_dashboard_html():
     .preview-stage { flex: 1; background: #e2e8f0; display: flex; justify-content: center; overflow: hidden; }
     .preview-frame { width: 100%; height: 100%; border: none; background: #fff; transition: width 0.2s ease; }
     .preview-frame.mobile-mode { width: 410px; border-left: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; box-shadow: 0 0 30px rgba(0,0,0,0.15); }
+
+    /* ========== ANDROID & MOBILE-FIRST RESPONSIVE SYSTEM ========== */
+    html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .mob-menu-btn { display: none; background: var(--brand); color: #fff; border: none; border-radius: 10px; width: 38px; height: 38px; font-size: 18px; font-weight: 700; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(124,58,237,0.25); }
+    .mob-sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.62); backdrop-filter: blur(2px); z-index: 110; }
+    .mob-sidebar-backdrop.active { display: block; }
+    .mob-bottom-nav { display: none; }
+
+    @media (max-width: 860px) {
+        .app-container { height: 100vh; height: 100dvh; }
+        .mob-menu-btn { display: inline-flex; }
+        .sidebar {
+            position: fixed; top: 0; left: 0; width: 280px; max-width: 84vw;
+            height: 100vh; height: 100dvh; z-index: 120;
+            transform: translateX(-105%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 8px 0 32px rgba(15,23,42,0.25);
+        }
+        .sidebar.mob-open { transform: translateX(0); }
+
+        .top-header {
+            padding: 10px 12px; gap: 8px;
+            flex-wrap: wrap; align-items: center;
+        }
+        .shop-switcher {
+            flex: 1 1 0; min-width: 0; padding: 4px 8px 4px 10px; gap: 6px;
+        }
+        .shop-switcher label { font-size: 0; gap: 0; }
+        .shop-switcher select { min-width: 0; width: 100%; font-size: 13px; padding: 5px 4px; text-overflow: ellipsis; }
+        .header-actions {
+            width: 100%; justify-content: space-between; gap: 6px;
+            flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+            padding-top: 6px; border-top: 1px solid #f1f5f9;
+        }
+        .header-actions .btn-outline, .header-actions .btn-primary, .header-actions .btn-dark {
+            padding: 6px 9px; font-size: 11px; border-radius: 8px; white-space: nowrap; flex-shrink: 0;
+        }
+        #user-role-badge { font-size: 10.5px; white-space: nowrap; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        #user-role-badge .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+
+        .content-wrapper { padding: 14px 12px 86px; }
+        .page-title { margin-bottom: 14px; gap: 10px; }
+        .page-title h1 { font-size: 19px; line-height: 1.25; }
+        .page-title .btn-primary, .page-title .btn-outline { font-size: 12px; padding: 8px 13px; }
+
+        .welcome-hero { padding: 16px 14px; border-radius: 14px; margin-bottom: 16px; gap: 12px; }
+        .welcome-hero h2 { font-size: 15.5px; line-height: 1.3; }
+        .welcome-hero p { font-size: 12px; line-height: 1.45; }
+        .quick-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+        .qa-btn { text-align: center; padding: 9px 8px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .low-stock-alert { flex-direction: column; align-items: flex-start; padding: 12px 14px; font-size: 12px; }
+        .low-stock-alert .btn-danger { width: 100%; text-align: center; }
+
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .kpi-card { padding: 13px 12px; border-radius: 12px; }
+        .kpi-top { margin-bottom: 6px; }
+        .kpi-icon { width: 30px; height: 30px; font-size: 14px; border-radius: 8px; }
+        .kpi-label { font-size: 10px; letter-spacing: 0.3px; }
+        .kpi-value { font-size: 18px; word-break: break-word; }
+        .kpi-sub { font-size: 10.5px; }
+
+        .charts-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+        .chart-card { padding: 12px; border-radius: 12px; overflow: hidden; }
+        .chart-card svg { width: 100%; height: auto; display: block; }
+
+        .themes-grid, .settings-grid, .feature-store-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+        .theme-card, .setting-card, .feature-pack-card { padding: 15px; border-radius: 12px; }
+        .bundle-banner { padding: 18px 16px; border-radius: 14px; }
+        .bundle-banner h2 { font-size: 18px; }
+        .lock-banner { padding: 26px 16px; }
+
+        .table-container { padding: 14px 12px; border-radius: 12px; margin-bottom: 16px; -webkit-overflow-scrolling: touch; }
+        .table-container h3 { font-size: 14.5px; }
+        th, td { padding: 9px 10px; font-size: 12px; }
+        th { white-space: nowrap; font-size: 10.5px; }
+        .status-filter-bar { gap: 6px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+        .filter-pill { white-space: nowrap; padding: 6px 12px; font-size: 11.5px; flex-shrink: 0; }
+
+        /* Auth Gate Scrollable on Small Android Screens */
+        .auth-gate { align-items: flex-start; overflow-y: auto; padding: 16px 12px 28px; }
+        .auth-card { padding: 22px 16px; border-radius: 16px; margin: auto; }
+        .auth-logo { font-size: 21px; }
+        .auth-sub { font-size: 12px; margin-bottom: 16px; }
+        .auth-tab { font-size: 11.5px; padding: 9px 4px; }
+        .form-control { font-size: 15px; padding: 10px 11px; }
+
+        /* Collapse multi-column inline grids inside forms & cards on small phones */
+        form [style*="grid-template-columns"],
+        .modal-content [style*="grid-template-columns"],
+        #view-platform-editor [style*="grid-template-columns"],
+        #view-store-setting [style*="grid-template-columns"],
+        #view-coupons [style*="grid-template-columns"] {
+            grid-template-columns: 1fr !important;
+        }
+
+        /* Bottom-sheet Modals on Android */
+        .modal { padding: 0; align-items: flex-end; }
+        .modal-content {
+            width: 100%; max-width: 100%; max-height: 90dvh;
+            border-radius: 18px 18px 0 0; padding: 20px 16px 26px;
+        }
+
+        /* Fullscreen In-App Preview (Storefront & Invoice) on Mobile */
+        .preview-modal { padding: 0; }
+        .preview-shell { width: 100%; max-width: 100%; height: 100vh; height: 100dvh; border-radius: 0; border: none; }
+        .preview-bar { padding: 10px 12px; gap: 8px; }
+        .preview-bar-title { font-size: 12.5px; }
+        #inapp-device-toggles { display: none !important; }
+        .preview-frame, .preview-frame.mobile-mode { width: 100% !important; border: none; box-shadow: none; }
+
+        /* Toast above Bottom Navigation */
+        .toast { bottom: 72px; right: 14px; left: 14px; text-align: center; font-size: 12.5px; }
+
+        /* Native Android-Style Bottom Navigation Bar */
+        .mob-bottom-nav {
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
+            background: rgba(255,255,255,0.98); backdrop-filter: blur(12px);
+            border-top: 1px solid #e2e8f0;
+            box-shadow: 0 -4px 18px rgba(15,23,42,0.07);
+            z-index: 80; padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .mob-bnav-btn {
+            border: none; background: transparent; color: #64748b;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 2px; font-size: 10px; font-weight: 600; cursor: pointer;
+            transition: color 0.15s;
+        }
+        .mob-bnav-btn .bnav-ic { font-size: 18px; line-height: 1.1; }
+        .mob-bnav-btn.active { color: var(--brand); font-weight: 700; }
+    }
     """
 
     js = """
@@ -1880,6 +2011,78 @@ def get_dashboard_html():
             productModal.classList.add('active');
         }
 
+        // Mobile Drawer, Android Bottom Nav & Native Back/Print Bridge
+        const mobSidebar = document.querySelector('.sidebar');
+        const mobBackdrop = document.getElementById('mob-sidebar-backdrop');
+        const mobMenuBtn = document.getElementById('mob-menu-btn');
+        const closeMobSidebar = () => {
+            if (mobSidebar) mobSidebar.classList.remove('mob-open');
+            if (mobBackdrop) mobBackdrop.classList.remove('active');
+        };
+        const toggleMobSidebar = () => {
+            if (!mobSidebar || !mobBackdrop) return;
+            const open = mobSidebar.classList.toggle('mob-open');
+            mobBackdrop.classList.toggle('active', open);
+        };
+        if (mobMenuBtn) mobMenuBtn.addEventListener('click', toggleMobSidebar);
+        if (mobBackdrop) mobBackdrop.addEventListener('click', closeMobSidebar);
+        if (mobSidebar) {
+            mobSidebar.querySelectorAll('.nav-item, .sub-menu-item').forEach(a => {
+                if (a.id !== 'nav-products-toggle') a.addEventListener('click', closeMobSidebar);
+            });
+        }
+
+        const setBnavActive = (targetId) => {
+            document.querySelectorAll('.mob-bnav-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-target') === targetId);
+            });
+        };
+        document.querySelectorAll('.mob-bnav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-target');
+                if (target === 'MENU') {
+                    toggleMobSidebar();
+                    return;
+                }
+                closeMobSidebar();
+                const el = document.getElementById(target);
+                if (el) el.click();
+                setBnavActive(target);
+            });
+        });
+        ['nav-dashboard', 'nav-orders', 'nav-product-list', 'nav-theme'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('click', () => setBnavActive(id));
+        });
+
+        const pBtn = document.getElementById('inapp-preview-print');
+        if (pBtn && window.AndroidBridge) {
+            pBtn.addEventListener('click', (e) => {
+                e.stopImmediatePropagation();
+                window.AndroidBridge.printPage('ZeroBuildStdio_Invoice');
+            }, true);
+        }
+
+        window.__handleAndroidBack = () => {
+            const prev = document.getElementById('inapp-preview-modal');
+            if (prev && prev.classList.contains('active')) {
+                prev.classList.remove('active');
+                const fr = document.getElementById('inapp-preview-frame');
+                if (fr) fr.src = 'about:blank';
+                return true;
+            }
+            const openModal = document.querySelector('.modal.active');
+            if (openModal) {
+                openModal.classList.remove('active');
+                return true;
+            }
+            if (mobSidebar && mobSidebar.classList.contains('mob-open')) {
+                closeMobSidebar();
+                return true;
+            }
+            return false;
+        };
+
         checkAuthSession();
     });
     """
@@ -1889,7 +2092,7 @@ def get_dashboard_html():
     <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
         <title>ZeroBuildStdio — SaaS Dashboard</title>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <style>{css}</style>
@@ -1920,7 +2123,7 @@ def get_dashboard_html():
                     </div>
                     <div class="form-group"><label>Password</label><input type="password" id="reg-password" class="form-control" required minlength="4" placeholder="At least 4 characters"></div>
                     <div style="border-top:1px dashed #e2e8f0;margin:12px 0 10px;padding-top:10px;">
-                        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--brand);margin-bottom:8px;">⚡ Auto-Build Your Store &amp; Mobile App (No Code)</div>
+                        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--brand);margin-bottom:8px;">⚡ Auto-Build Your Store &amp; App (No Code)</div>
                         <div class="form-group"><label>Your Shop Name</label><input type="text" id="reg-shop-name" class="form-control" required placeholder="e.g. Dhaka Fashion Hub"></div>
                         <div class="form-group">
                             <label>Store Link (Auto-generated)</label>
@@ -2019,6 +2222,7 @@ def get_dashboard_html():
             <main class="main-content">
                 <div class="announcement-bar" id="ui-announcement-bar"></div>
                 <header class="top-header">
+                    <button type="button" id="mob-menu-btn" class="mob-menu-btn" aria-label="Menu">☰</button>
                     <div class="shop-switcher">
                         <label for="active-shop-selector"><span class="status-dot"></span> Active Shop</label>
                         <select id="active-shop-selector"></select>
@@ -2579,6 +2783,15 @@ def get_dashboard_html():
                 </div>
             </div>
         </div>
+
+        <div class="mob-sidebar-backdrop" id="mob-sidebar-backdrop"></div>
+        <nav class="mob-bottom-nav" id="mob-bottom-nav" aria-label="Mobile Navigation">
+            <button type="button" class="mob-bnav-btn active" data-target="nav-dashboard"><span class="bnav-ic">🏠</span><span>Home</span></button>
+            <button type="button" class="mob-bnav-btn" data-target="nav-orders"><span class="bnav-ic">📦</span><span>Orders</span></button>
+            <button type="button" class="mob-bnav-btn" data-target="nav-product-list"><span class="bnav-ic">🛍️</span><span>Products</span></button>
+            <button type="button" class="mob-bnav-btn" data-target="nav-theme"><span class="bnav-ic">🎨</span><span>Theme</span></button>
+            <button type="button" class="mob-bnav-btn" data-target="MENU"><span class="bnav-ic">☰</span><span>More</span></button>
+        </nav>
 
         <div class="toast" id="toast"></div>
         <script>{js}</script>

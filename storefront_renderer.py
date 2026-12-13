@@ -639,7 +639,8 @@ def _shared_overlay_css(surface, surface_alt, text_dark, input_bg, input_text, a
         .stock-low {{ background: #fef3c7; color: #92400e; }}
         .stock-out {{ background: #fee2e2; color: #991b1b; }}
         .old-price {{ font-size: 13px; font-weight: 500; color: #ef4444; text-decoration: line-through; }}
-        .count-badge {{ position: absolute; top: -4px; right: -6px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }}
+        html, body {{ overflow-x: hidden; max-width: 100vw; }}
+        .count-badge {{ position: absolute; top: -4px; right: -2px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; min-width: 17px; height: 17px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }}
         .icon-btn {{ position: relative; background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 4px 6px; display: inline-flex; align-items: center; color: inherit; }}
     """
 
@@ -900,7 +901,7 @@ def render_storefront(shop, products=None, query="", category="", sort="default"
   {overlay_css}
   .count-badge {{ background: #1c1917; color: #fff; }}
   @media (max-width: 1024px) {{ .min-grid {{ grid-template-columns: repeat(2, 1fr); }} }}
-  @media (max-width: 900px) {{ .min-hero, .min-grid, .min-foot-grid {{ grid-template-columns: 1fr; }} .min-nav {{ grid-template-columns: 1fr auto; padding: 14px 20px; }} .min-links {{ display: none; }} .min-wrap, .min-outlets-inner {{ padding: 28px 20px; }} }}
+  @media (max-width: 900px) {{ .min-hero, .min-foot-grid {{ grid-template-columns: 1fr; }} .min-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }} .min-nav {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 12px 14px; gap: 10px; }} .min-brand {{ font-size: 18px; white-space: nowrap; text-align: left; }} .min-links {{ display: none; }} .min-actions {{ gap: 10px; }} .min-search {{ display: none; }} .min-wrap, .min-outlets-inner {{ padding: 20px 14px; }} }}
 </style>
 </head>
 <body>
@@ -1422,7 +1423,7 @@ def render_storefront(shop, products=None, query="", category="", sort="default"
             .footer-bottom {{ text-align: center; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 40px; padding-top: 18px; font-size: 12px; color: #94a3b8; }}
 
             {overlay_css}
-            @media (max-width: 768px) {{ .navbar, .container, .banner-container, .outlets-section, footer {{ padding-left: 16px; padding-right: 16px; }} .footer-grid {{ grid-template-columns: 1fr; }} }}
+            @media (max-width: 768px) {{ .navbar, .container, .banner-container, .outlets-section, footer {{ padding-left: 14px; padding-right: 14px; }} .navbar {{ gap: 10px; }} .navbar-left {{ gap: 12px; }} .nav-links {{ display: none; }} .navbar-center {{ order: 3; flex: 1 0 100%; min-width: 0; }} .footer-grid {{ grid-template-columns: 1fr; }} }}
         </style>
     </head>
     <body>
